@@ -17,7 +17,7 @@ short-lived token that expires in about an hour.
 
 **2. Access is scoped to a specific repo.**
 The role's trust policy checks the token's `sub` claim, so only workflows
-from `repo:aksh-m07/aws-cloud-engineer-journey:*` can assume the role. A
+from `repo:aksh-m07@212085525/aws-cloud-engineer-journey@1377265100:*` can assume the role. A
 token from any other repository is rejected. A key stored in secrets works
 for anyone who holds it, from any machine.
 
@@ -39,5 +39,17 @@ With stored keys I would have to find and revoke every copy.
 1. IAM OIDC identity provider: `token.actions.githubusercontent.com`,
    audience `sts.amazonaws.com`
 2. IAM role `github-actions-deploy-role` with a trust policy limited to
-   `repo:aksh-m07/aws-cloud-engineer-journey:*`, with
+   `repo:aksh-m07@212085525/aws-cloud-engineer-journey@1377265100:*`, with
    `AmazonECS_FullAccess` and
+
+## Debugging note
+
+The first runs failed with "Not authorized to perform
+sts:AssumeRoleWithWebIdentity". I printed the token's claims in a
+temporary workflow step and found that GitHub now includes immutable
+numeric IDs in the `sub` claim
+(`repo:aksh-m07@212085525/aws-cloud-engineer-journey@1377265100:ref:refs/heads/main`),
+so a trust policy using the plain repo name never matched. Updating the
+trust policy to the ID based pattern fixed it, and it is also stricter,
+because a deleted and recreated repo with the same name would get a
+different ID.
