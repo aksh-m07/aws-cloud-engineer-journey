@@ -4,7 +4,7 @@ PropertyLite running in production style on AWS: Flask API on ECS Fargate in pri
 
 - Architecture and decisions: [architecture.md](architecture.md)
 - Depth items (Secrets Manager, DR runbook): [depth-items.md](depth-items.md)
-- Walkthrough video: __link__
+- Walkthrough video: https://youtu.be/pP84fMUXUjU
 
 ## Prerequisites
 
@@ -48,7 +48,7 @@ Takes about 10 minutes. Afterwards, check the Billing dashboard and save `billin
 - [x] Architecture diagram of the final state (`architecture.md`)
 - [x] Terraform that deploys the whole thing from scratch (`main.tf`)
 - [x] README with setup and teardown (this file)
-- [ ] CloudWatch dashboard + alarm screenshot
+- [x] CloudWatch dashboard + alarm screenshot (`dashboard.png`, `alarm.png`)
 - [x] Write up of the two depth items with measured numbers (`depth-items.md`)
-- [ ] Recorded walkthrough (link above)
+- [x] Recorded walkthrough (link above)
 - Practice exams: skipped

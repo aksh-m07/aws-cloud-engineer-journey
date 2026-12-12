@@ -33,21 +33,22 @@ Result: the listing comes back from RDS, which proves the container got the pass
 
 **Simulation:** stop every task running in us-east-1a with `aws ecs stop-task`, while a loop curls the ALB once a second.
 
-**What happened (measured on 2026-12-11, raw output in `dr-results.txt` and `traffic.log`):**
+**What happened (measured on 2026-12-11, raw output of the latest run in `dr-results.txt` and `traffic.log`):**
 
-| Event | Time |
-|---|---|
-| Traffic loop started (1 request per second to `/properties`) | 17:12:33 |
-| Stopped both tasks running in us-east-1a | 17:12:42 and 17:12:43 |
-| Healthy targets dropped to 1 | 17:12:56 |
-| Healthy targets back to 2 | 17:13:18 |
+I ran the drill twice.
 
-- **Failed requests during the drill:** 0 out of 39. The task in us-east-1b kept serving the whole time.
-- **RTO (user facing):** 0 seconds. No user saw an error.
-- **RTO (full capacity back):** 39 seconds from stopping the tasks until 2 healthy targets, with about 22 seconds running on a single task.
+| | Run 1 (17:12) | Run 2 (17:53, recorded in the video) |
+|---|---|---|
+| Tasks stopped in us-east-1a | 2 | 1 |
+| Requests sent (1 per second) | 39 | 66 |
+| Failed requests | 0 | 0 |
+| Time until 2 healthy targets again | 39 s | 71 s |
+
+- **RTO (user facing):** 0 seconds. In both runs no request failed, because the task in us-east-1b kept serving.
+- **RTO (full capacity back):** about 71 seconds. I'm using run 2 as the real number. ECS had to launch a new Fargate task, pull the image through the NAT gateway, and pass two ALB health checks.
 - **RPO:** 0. The tasks are stateless, and every listing lives in RDS, which wasn't touched.
 
-**Caveat on the numbers:** I ran the drill right after the pipeline deploy, while ECS was still finishing its rolling update. That's why there were 3 healthy targets at the start and two tasks in us-east-1a got stopped. Part of the quick recovery probably came from the deployment's newest task finishing, not only from ECS launching a replacement. A rerun on a fully settled service would give a more conservative full capacity time, likely 1 to 2 minutes since a new Fargate task has to pull the image and pass two health checks.
+**Why run 1 was faster:** I started it right after the pipeline deploy, while ECS was still finishing the rolling update. There were 3 healthy targets at the start (two in us-east-1a), and part of the recovery came from the deployment's newest task finishing, not only from a replacement. Run 2 started on a settled service with exactly 2 tasks, so it measures a true replacement.
 
 **Runbook (what to do if an AZ really fails):**
 

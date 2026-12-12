@@ -1,10 +1,9 @@
 AZ failure drill, 2026-12-11
 Simulated failed AZ: us-east-1a
-Drill started: 17:12:41
-Stopped task in us-east-1a: 17:12:42
-Stopped task in us-east-1a: 17:12:43
-Healthy targets back to 2: 17:13:22
-Full capacity restored in: 39 seconds
-Requests sent during drill: 39
+Drill started: 17:53:10
+Stopped task in us-east-1a: 17:53:12
+Healthy targets back to 2: 17:54:24
+Full capacity restored in: 71 seconds
+Requests sent during drill: 66
 Failed requests (not 200): 0
 Data loss (RPO): 0, tasks are stateless and data lives in RDS
