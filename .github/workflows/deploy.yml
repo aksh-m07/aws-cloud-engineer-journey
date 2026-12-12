@@ -1,23 +1,31 @@
 name: Deploy PropertyLite to ECS
-on: { push: { branches: [main] } }
+on:
+  push:
+    branches: [main]
+    paths:
+      - "propertylite/**"
+      - ".github/workflows/**"
 permissions: { id-token: write, contents: read }
+
+env:
+  AWS_REGION: us-east-1
+  ECR_REPO: 967226344295.dkr.ecr.us-east-1.amazonaws.com/propertylite
+  CLUSTER: propertylite-cluster
+  SERVICE: propertylite-service
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: arn:aws:iam::967226344295:role/github-actions-deploy-role
+          role-to-assume: arn:aws:iam::967226344295:role/propertylite-github-deploy
           aws-region: us-east-1
       - run: aws ecr get-login-password | docker login --username AWS --password-stdin 967226344295.dkr.ecr.us-east-1.amazonaws.com
       - run: |
           cd propertylite
-          docker build -t property-api .
-          docker tag property-api:latest 967226344295.dkr.ecr.us-east-1.amazonaws.com/property-api:latest
-          docker push 967226344295.dkr.ecr.us-east-1.amazonaws.com/property-api:latest
-      - run: aws ecs update-service --cluster training-cluster --service property-api-service --force-new-deployment
+          docker build -t $ECR_REPO:latest -t $ECR_REPO:${{ github.sha }} .
+          docker push --all-tags $ECR_REPO
+      - run: aws ecs update-service --cluster $CLUSTER --service $SERVICE --force-new-deployment
+      - run: aws ecs wait services-stable --cluster $CLUSTER --services $SERVICE
